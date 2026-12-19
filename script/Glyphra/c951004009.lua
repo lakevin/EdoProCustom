@@ -1,0 +1,45 @@
+--Glyphra Crossseal
+Duel.LoadScript("GlyphraAux.lua")
+local s,id=GetID()
+function s.initial_effect(c)
+	Glyphra.AddLinkProcedure(c,2)
+	local e=Effect.CreateEffect(c)
+	e:SetType(EFFECT_TYPE_FIELD)
+	e:SetCode(EFFECT_CANNOT_BE_EFFECT_TARGET)
+	e:SetRange(LOCATION_MZONE)
+	e:SetTargetRange(LOCATION_MZONE,0)
+	e:SetTarget(function(e,c) return Glyphra.IsLinkMonster(c) end)
+	e:SetValue(aux.tgoval)
+	c:RegisterEffect(e)
+	local e2=e:Clone()
+	e2:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)
+	e2:SetValue(function(e,re,rp) return rp~=e:GetHandlerPlayer() end)
+	c:RegisterEffect(e2)
+	local e3=Effect.CreateEffect(c)
+	e3:SetDescription(aux.Stringid(id,0))
+	e3:SetCategory(CATEGORY_REMOVE)
+	e3:SetType(EFFECT_TYPE_SINGLE|EFFECT_TYPE_TRIGGER_O)
+	e3:SetCode(EVENT_BATTLE_START)
+	e3:SetCountLimit(1,id)
+	e3:SetTarget(s.target)
+	e3:SetOperation(s.operation)
+	c:RegisterEffect(e3)
+end
+s.listed_series={Glyphra.SET}
+function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	local tc=e:GetHandler():GetBattleTarget()
+	if chk==0 then return tc and tc:IsControler(1-tp) and tc:IsAbleToRemove() end
+	Duel.SetOperationInfo(0,CATEGORY_REMOVE,tc,1,0,0)
+end
+function s.operation(e,tp)
+	local c=e:GetHandler()
+	local tc=c:GetBattleTarget()
+	if not tc or not tc:IsRelateToBattle() or Duel.Remove(tc,POS_FACEUP,REASON_EFFECT)==0 then return end
+	if not c:IsFaceup() or not c:IsRelateToEffect(e) then return end
+	local e1=Effect.CreateEffect(c)
+	e1:SetType(EFFECT_TYPE_SINGLE)
+	e1:SetCode(EFFECT_EXTRA_ATTACK)
+	e1:SetValue(1)
+	e1:SetReset(RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_BATTLE)
+	c:RegisterEffect(e1)
+end
