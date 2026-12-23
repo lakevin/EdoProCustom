@@ -45,7 +45,7 @@ end
 
 -- (1)
 function s.cfilter(c)
-	return c:IsMonster() and (c:IsSetCard(SET_COSMOVERSE) or s.queen(c)) and c:IsAbleToGraveAsCost()
+	return c:IsMonster() and not c:IsCode(id) and (c:IsSetCard(SET_COSMOVERSE) or s.queen(c)) and c:IsAbleToGraveAsCost()
 end
 function s.cost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.cfilter,tp,LOCATION_DECK,0,1,nil) end
