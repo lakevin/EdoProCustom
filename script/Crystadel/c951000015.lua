@@ -113,7 +113,7 @@ function s.cmfilter(c,e,banish)
 			or (c:IsLocation(LOCATION_SZONE) and c:IsFaceup() and c:IsOriginalType(TYPE_MONSTER)))
 end
 function s.cmvalue(c,tp)
-	return c:IsManifestMonster() or c:IsSetCard(SET_MAJESTAL)
+	return c:IsManifestMonster() and c:IsType(TYPE_FUSION)
 end
 function s.cmtarget(e,te,tp,value)
 	if value and value&SUMMON_TYPE_FUSION==0 then return Group.CreateGroup() end

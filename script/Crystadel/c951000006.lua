@@ -46,9 +46,10 @@ end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local tc=e:GetLabelObject()
+	if not tc or not tc:IsRelateToEffect(e) or not tc:IsFaceup() then return end
 	local og=tc:GetOverlayGroup()
 	if #og==0 then return end
-	if tc:IsFaceup() and tc:RemoveOverlayCard(tp,1,1,REASON_COST)~=0 then
+	if tc:RemoveOverlayCard(tp,1,1,REASON_EFFECT)~=0 then
 		local g=Duel.SelectMatchingCard(tp,aux.TRUE,tp,LOCATION_HAND+LOCATION_EXTRA,0,1,1,nil)
 		Duel.HintSelection(g)
 		Duel.Overlay(tc,g)

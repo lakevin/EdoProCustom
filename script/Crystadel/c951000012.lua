@@ -16,10 +16,9 @@ function s.initial_effect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetType(EFFECT_TYPE_IGNITION)
 	e1:SetRange(LOCATION_SZONE)
-	e1:SetCountLimit(1,id)
 	e1:SetCost(s.copycost)
 	e1:SetOperation(s.copyop)
-	c:RegisterEffect(e1)
+	Reflexxion.RegisterManifestEffect(c,e1)
 	-- (1) Activate 1 of 2 Quick Effects
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,1))
@@ -66,16 +65,21 @@ function s.copyop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	local code=e:GetLabel()
 	if code==0 or not c:IsRelateToEffect(e) then return end
-	local reset=RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END|RESET_OPPO_TURN
+	local reset=RESET_EVENT|RESETS_STANDARD|RESET_PHASE|PHASE_END
+	if not Reflexxion.CopyManifestEffects(c,code,reset,2) then return end
+	-- Suspend only this effect; its original condition is restored logically when the flag expires.
+	local condition=e:GetCondition()
+	e:SetCondition(function(te,...)
+		return te:GetHandler():GetFlagEffect(id)==0 and (not condition or condition(te,...))
+	end)
+	c:RegisterFlagEffect(id,reset,0,2)
 	-- Name becomes that monster's name
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
 	e1:SetCode(EFFECT_CHANGE_CODE)
 	e1:SetValue(code)
-	e1:SetReset(reset)
+	e1:SetReset(reset,2)
 	c:RegisterEffect(e1)
-	-- Copy that monster's original effects
-	c:CopyEffect(code,reset,1)
 end
 
 -- (1)
